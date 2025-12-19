@@ -1,0 +1,303 @@
+{
+	"info": {
+		"_postman_id": "b4a39f97-862c-490a-ad67-0e86b5cf62a7",
+		"name": "Wallet Service API",
+		"description": "StartFragmentA RESTful **Wallet Service API** built with **Laravel**, designed to simulate basic wallet operations such as creating wallets, depositing funds, withdrawing funds, transferring money between wallets, and viewing balances and transaction history.EndFragment",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "19732106"
+	},
+	"item": [
+		{
+			"name": "Wallet",
+			"item": [
+				{
+					"name": "Get All Wallets",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/wallets",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets"
+							],
+							"query": [
+								{
+									"key": "owner_name",
+									"value": "Tasneem",
+									"disabled": true
+								},
+								{
+									"key": "currency",
+									"value": "SAR",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create New Wallet",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/wallets?owner_name=Tasneem Wahdan&currency=SAR",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets"
+							],
+							"query": [
+								{
+									"key": "owner_name",
+									"value": "Tasneem Wahdan",
+									"description": "Wallet's owner name"
+								},
+								{
+									"key": "currency",
+									"value": "SAR",
+									"description": "the currency for the wallet to be creaed\n"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Wallet Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/wallets/1",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current Wallet's Balance",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/wallets/1/balance",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets",
+								"1",
+								"balance"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Transaction",
+			"item": [
+				{
+					"name": "Deposit in Wallet",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Idempotency-Key",
+								"value": "unique-key-123",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{url}}/wallets/1/deposit?amount=50",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets",
+								"1",
+								"deposit"
+							],
+							"query": [
+								{
+									"key": "amount",
+									"value": "50"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Withdraw from Wallet",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Idempotency-Key",
+								"value": "unique-key-789",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{url}}/wallets/1/withdraw?amount=50",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets",
+								"1",
+								"withdraw"
+							],
+							"query": [
+								{
+									"key": "amount",
+									"value": "50"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Transactions History of  a Wallet",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/wallets/1/transactions",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"wallets",
+								"1",
+								"transactions"
+							],
+							"query": [
+								{
+									"key": "from",
+									"value": "2025-12-01",
+									"description": "transaction from date",
+									"disabled": true
+								},
+								{
+									"key": "to",
+									"value": "2025-12-30",
+									"description": "transaction to date\n",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "withdraw",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Transfer between Two Wallets",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Idempotency-Key",
+								"value": "unique-key-456",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{url}}/transfers?from_wallet_id=2&to_wallet_id=1&amount=100",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"transfers"
+							],
+							"query": [
+								{
+									"key": "from_wallet_id",
+									"value": "2",
+									"description": "Id of the wallet sending the amount"
+								},
+								{
+									"key": "to_wallet_id",
+									"value": "1",
+									"description": "Id of the wallet recieving the amount\n"
+								},
+								{
+									"key": "amount",
+									"value": "100",
+									"description": "the amount to be transferred between the wallets\n"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/health",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "url",
+			"value": ""
+		}
+	]
+}
