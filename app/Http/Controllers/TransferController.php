@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Wallet, Transaction};
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreTransferBetweenWalletsRequest;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -12,13 +12,8 @@ class TransferController extends Controller
     /**
      * POST /transfers
      */
-    public function transfer(Request $request)
+    public function transfer(StoreTransferBetweenWalletsRequest $request)
     {
-        $request->validate([
-            'from_wallet_id' => 'required|exists:wallets,id',
-            'to_wallet_id'   => 'required|exists:wallets,id|different:from_wallet_id',
-            'amount'         => 'required|integer|min:1',
-        ]);
 
         $idempotencyKey = $request->header('Idempotency-Key');
 

@@ -4,19 +4,16 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Wallet;
+use App\Http\Requests\StoreWalletRequest;
 
 class WalletController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreWalletRequest $request)
     {
-        $validated = $request->validate([
-            'owner_name' => 'required|regex:/^[\pL\s\-]+$/u|max:255',
-            'currency'   => 'required|string|size:3',
-        ]);
 
         $wallet = Wallet::create([
-            'owner_name' => $validated['owner_name'],
-            'currency'   => strtoupper($validated['currency']),
+            'owner_name' => $request->owner_name,
+            'currency'   => strtoupper($request->currency),
             'balance'    => 0,
         ]);
 

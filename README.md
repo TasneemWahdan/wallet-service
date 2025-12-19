@@ -1,66 +1,282 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Wallet Service API (Laravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A RESTful **Wallet Service API** built with **Laravel**, designed to simulate basic wallet operations such as creating wallets, depositing funds, withdrawing funds, transferring money between wallets, and viewing balances and transaction history.
 
-## About Laravel
+This project was implemented as a **technical task**, focusing on:
+- Correct business logic
+- Data integrity
+- Atomic operations
+- Clean API structure
+- Production-aware design
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+No authentication is required.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-## Learning Laravel
+##  Features
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Create and list wallets
+- Deposit and withdraw funds (idempotent)
+- Transfer funds between wallets (atomic & double-entry)
+- Retrieve wallet balances
+- View transaction history with filters and pagination
+- Monetary precision using integer values (minor units)
+- Health check endpoint
+- Consistent JSON responses
+- Centralized error handling
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Laravel Sponsors
+##  Tech Stack
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.x
+- Laravel 10+
+- MySQL / PostgreSQL
+- Eloquent ORM
+- REST API (JSON)
 
-### Premium Partners
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
 
-## Contributing
+## Setup Instructions
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Clone the repository
+```bash
+git clone https://github.com/TasneemWahdan/wallet-service
+cd wallet-service
+```
 
-## Code of Conduct
+### 2. Install depenedencies
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Environment setup
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+Create a new database, then configure your database credentials in .env file
 
-## Security Vulnerabilities
+### 4. Run migrations
+```bash
+php artisan migrate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 5. Run the application
+```bash
+php artisan serve
+```
 
-## License
+The API will be available at:
+http://127.0.0.1:8000/api
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Note: this is the {{url}} variable used in the created Postman collection.
+
+
+
+## API Endpoints
+
+### Health Check
+```bash
+GET /api/health
+```
+
+Response:
+```json
+{
+  "status": "ok"
+}
+```
+
+### Wallets
+#### Create Wallet
+```bash
+POST /api/wallets
+```
+
+Request body:
+```json
+{
+  "owner_name": "Alice",
+  "currency": "USD"
+}
+```
+
+Response (201):
+```json
+{
+  "status": "success",
+  "data": {
+    "id": 1,
+    "owner_name": "Alice",
+    "currency": "USD",
+    "balance": 0
+  }
+}
+```
+
+#### List Wallets (with optional filters)
+```bash
+GET /api/wallets?owner_name=ali&currency=USD
+```
+
+#### Get Wallet Details
+```bash
+GET /api/wallets/{id}
+```
+
+#### Get Wallet Balance
+```bash
+GET /api/wallets/{id}/balance
+```
+
+### Deposits & Withdrawals
+#### Deposit (Idempotent)
+```bash
+POST /api/wallets/{id}/deposit
+```
+
+Headers:
+
+Idempotency-Key: unique-key-123
+
+
+Body:
+```json
+{
+  "amount": 1000
+}
+```
+
+#### Withdraw
+```bash
+POST /api/wallets/{id}/withdraw
+```
+
+#### Transfers
+```bash
+POST /api/transfers
+```
+
+Headers:
+
+Idempotency-Key: transfer-key-123
+
+Body:
+
+```json
+{
+  "from_wallet_id": 1,
+  "to_wallet_id": 2,
+  "amount": 500
+}
+```
+
+Rules:
+
+-Transfers only allowed between wallets with the same currency
+
+-Self-transfers are rejected
+
+-Insufficient balance is rejected
+
+-Operation is fully atomic
+
+-Double-entry transactions are recorded
+
+
+### Transaction History
+```bash
+GET /api/wallets/{id}/transactions
+```
+
+Optional query parameters:
+
+- type (deposit, withdraw, transfer_in, transfer_out)
+
+- from (date)
+
+- to (date)
+
+- Pagination
+
+
+
+#### Business Rules
+
+- Monetary precision: All amounts are stored as integers (minor units)
+
+- No negative balances allowed
+
+- Atomic operations using database transactions
+
+- Double-entry accounting for transfers
+
+- Idempotency enforced using Idempotency-Key
+
+- Timestamps recorded for wallets and transactions
+
+
+
+
+## Error Handling
+
+All API errors follow a consistent JSON format.
+
+Example: Not Found
+```json
+{
+  "status": "error",
+  "message": "Wallet not found"
+}
+```
+
+Validation Error
+```json
+{
+  "status": "error",
+  "message": "Validation failed",
+  "errors": {
+    "amount": ["The amount must be at least 1."]
+  }
+}
+```
+
+**Note:** Errors are handled globally in app/Exceptions/Handler.php.
+
+
+
+
+## Testing
+
+A Postman collection
+https://lunar-trinity-201421.postman.co/workspace/My-Workspace~380e4cfb-8b01-4489-8415-70a2d14c84b5/collection/19732106-b4a39f97-862c-490a-ad67-0e86b5cf62a7?action=share&creator=19732106
+is included to test:
+
+- Wallet creation
+
+- Deposits & withdrawals
+
+- Transfers
+
+- Idempotency behavior
+
+- Error scenarios
+
+
+
+## Possible Improvements
+
+- Authentication & authorization
+- Notify sender and reciever about deposits, withdraws, and transfers
+- Soft deletes for wallets
+
+
+
+
+
+
+
+
+
+
